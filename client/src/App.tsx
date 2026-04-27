@@ -1,6 +1,8 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import StudentQuiz from "./pages/StudentQuiz";
+import PublishQuestionBank from "./pages/PublishQuestionBank";
 import Dashboard from "@/pages/Dashboard";
 import Classes from "@/pages/Classes";
 import Assignments from "@/pages/Assignments";
@@ -28,6 +30,8 @@ function Router() {
       <Route path={"/knowledge-graph"} component={KnowledgeGraph} />
       <Route path={"/analytics"} component={Analytics} />
       <Route path={"/generate-questions"} component={GenerateQuestions} />
+      <Route path={"/quiz"} component={StudentQuiz} />
+      <Route path={"/publish-quiz"} component={PublishQuestionBank} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
