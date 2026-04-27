@@ -9,6 +9,7 @@ import { gradingRouter } from "./routers/grading";
 import { profileRouter } from "./routers/profiles";
 import { assignmentsRouter } from "./routers/assignments";
 import { classMembersRouter } from "./routers/classMembers";
+import { analyticsRouter } from "./routers/analytics";
 
 // Classes Router
 const classRouter = router({
@@ -154,6 +155,7 @@ export const appRouter = router({
   studentProfile: studentProfileRouter,
   questions: questionRouter,
   grading: gradingRouter,
+  analytics: analyticsRouter,
 });
 
 export type AppRouter = typeof appRouter;
