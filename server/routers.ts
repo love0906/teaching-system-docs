@@ -9,7 +9,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 // 班级管理 Router
 const classRouter = router({
   getTeacherClasses: protectedProcedure.query(async ({ ctx }) => {
-    if (ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+    if (ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
       throw new TRPCError({ code: "FORBIDDEN" });
     }
     return db.getClassesByTeacher(ctx.user.id);
@@ -32,7 +32,7 @@ const classRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       return db.createClass({ ...input, teacherId: ctx.user.id });
@@ -90,7 +90,7 @@ const studentProfileRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.id !== input.studentId && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+      if (ctx.user?.id !== input.studentId && ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       const { studentId, ...profileData } = input;
@@ -119,7 +119,7 @@ const assignmentRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       return db.createAssignment({ ...input, createdBy: ctx.user.id, status: "draft" });
@@ -128,7 +128,7 @@ const assignmentRouter = router({
   submit: protectedProcedure
     .input(z.object({ assignmentId: z.number(), content: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.role !== "student") {
+      if (ctx.user?.role !== "student" && ctx.user?.role !== "teacher") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       return db.submitAssignment({ ...input, studentId: ctx.user.id, status: "submitted" });
@@ -137,7 +137,7 @@ const assignmentRouter = router({
   grade: protectedProcedure
     .input(z.object({ submissionId: z.number(), score: z.number().min(0), feedback: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       return db.gradeSubmission(input.submissionId, input.score, input.feedback, ctx.user.id);
@@ -162,7 +162,7 @@ const questionRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
+      if (ctx.user?.role !== "teacher" && ctx.user?.role !== "student" && ctx.user?.role !== "teacher" && ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       return db.createQuestion({ ...input, createdBy: ctx.user.id });

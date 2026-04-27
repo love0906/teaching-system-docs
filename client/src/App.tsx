@@ -2,6 +2,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import Dashboard from "@/pages/Dashboard";
+import Classes from "@/pages/Classes";
+import Assignments from "@/pages/Assignments";
+import StudentProfile from "@/pages/StudentProfile";
+import Questions from "@/pages/Questions";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -12,6 +16,10 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/classes"} component={Classes} />
+      <Route path={"/assignments"} component={Assignments} />
+      <Route path={"/profile"} component={StudentProfile} />
+      <Route path={"/questions"} component={Questions} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
