@@ -19,6 +19,7 @@ import Home from "./pages/Home";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClassDetail from "./pages/ClassDetail";
+import AssignmentDetail from "./pages/AssignmentDetail";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <Route path={"/classes"} component={Classes} />
       <Route path={"/classes/:classId"} component={ClassDetail} />
       <Route path={"/assignments"} component={Assignments} />
+      <Route path={"/assignments/:assignmentId"} component={AssignmentDetail} />
       <Route path={"/profile"} component={StudentProfile} />
       <Route path={"/questions"} component={Questions} />
       <Route path={"/ai-grading"} component={AIGrading} />
