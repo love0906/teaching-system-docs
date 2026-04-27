@@ -143,7 +143,7 @@ const assignmentRouter = router({
     }),
 });
 
-// Student Profile Router (already defined)
+// Student Profile Router (using existing profileRouter)
 const studentProfileRouter = profileRouter;
 
 export const appRouter = router({

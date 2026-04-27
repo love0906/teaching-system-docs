@@ -9,6 +9,7 @@ import {
   json,
   index,
   unique,
+  boolean,
 } from "drizzle-orm/mysql-core";
 
 /**
@@ -340,3 +341,205 @@ export const feedbackStats = mysqlTable(
 );
 export type FeedbackStats = typeof feedbackStats.$inferSelect;
 export type InsertFeedbackStats = typeof feedbackStats.$inferInsert;
+
+
+/**
+ * 学生提问历史表 - 存储学生与 AI 助教的对话记录
+ */
+export const conversationHistory = mysqlTable(
+  "conversation_history",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    conversationId: varchar("conversationId", { length: 64 }).notNull(),
+    message: text("message").notNull(), // 学生提问内容
+    response: text("response"), // AI 回复内容
+    extractedKeywords: json("extractedKeywords"), // 提取的关键知识点 ["知识点1", "知识点2"]
+    messageType: mysqlEnum("messageType", ["question", "feedback", "clarification"]).default("question"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    studentIdx: index("conv_student_idx").on(table.studentId),
+    conversationIdx: index("conv_id_idx").on(table.conversationId),
+  })
+);
+export type ConversationHistory = typeof conversationHistory.$inferSelect;
+export type InsertConversationHistory = typeof conversationHistory.$inferInsert;
+
+/**
+ * 学生知识点掌握度表 - 记录学生对各知识点的掌握程度
+ */
+export const studentKnowledgeProgress = mysqlTable(
+  "student_knowledge_progress",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    knowledgePointId: int("knowledgePointId").notNull(),
+    masteryScore: decimal("masteryScore", { precision: 3, scale: 2 }).default("0"), // 掌握度评分 (0-1)
+    attemptCount: int("attemptCount").default(0), // 尝试次数
+    correctCount: int("correctCount").default(0), // 正确次数
+    lastAttemptDate: timestamp("lastAttemptDate"),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    studentIdx: index("progress_student_idx").on(table.studentId),
+    knowledgeIdx: index("progress_knowledge_idx").on(table.knowledgePointId),
+    uniqueKey: unique("student_knowledge_unique").on(table.studentId, table.knowledgePointId),
+  })
+);
+export type StudentKnowledgeProgress = typeof studentKnowledgeProgress.$inferSelect;
+export type InsertStudentKnowledgeProgress = typeof studentKnowledgeProgress.$inferInsert;
+
+/**
+ * AI 推荐资料表 - 存储系统为学生推荐的学习资料
+ */
+export const aiRecommendations = mysqlTable(
+  "ai_recommendations",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    recommendationType: mysqlEnum("recommendationType", ["question", "learning_path", "resource", "exercise"]).notNull(),
+    targetId: int("targetId"), // 对应的题目 ID、知识点 ID 等
+    targetTitle: varchar("targetTitle", { length: 255 }),
+    targetDescription: text("targetDescription"),
+    reason: text("reason"), // 推荐原因
+    priority: mysqlEnum("priority", ["low", "medium", "high"]).default("medium"),
+    status: mysqlEnum("status", ["pending", "viewed", "completed", "dismissed"]).default("pending"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    viewedAt: timestamp("viewedAt"),
+    completedAt: timestamp("completedAt"),
+  },
+  (table) => ({
+    studentIdx: index("rec_student_idx").on(table.studentId),
+    statusIdx: index("rec_status_idx").on(table.status),
+    createdIdx: index("rec_created_idx").on(table.createdAt),
+  })
+);
+export type AIRecommendation = typeof aiRecommendations.$inferSelect;
+export type InsertAIRecommendation = typeof aiRecommendations.$inferInsert;
+
+/**
+ * 推荐反馈表 - 记录学生对推荐资料的反馈（有用/没用）
+ */
+export const recommendationFeedback = mysqlTable(
+  "recommendation_feedback",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    recommendationId: int("recommendationId").notNull(),
+    studentId: int("studentId").notNull(),
+    helpful: boolean("helpful").notNull(), // true: 有用, false: 没用
+    reason: text("reason"), // 反馈原因
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    recommendationIdx: index("feedback_rec_idx").on(table.recommendationId),
+    studentIdx: index("feedback_student_idx").on(table.studentId),
+  })
+);
+export type RecommendationFeedback = typeof recommendationFeedback.$inferSelect;
+export type InsertRecommendationFeedback = typeof recommendationFeedback.$inferInsert;
+
+/**
+ * 推送规则配置表 - 存储每个学生的个性化推送规则
+ */
+export const pushRuleConfigs = mysqlTable(
+  "push_rule_configs",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    pushFrequency: mysqlEnum("pushFrequency", ["daily", "twice_daily", "weekly", "on_demand"]).default("daily"),
+    pushTime: varchar("pushTime", { length: 5 }), // HH:mm 格式，如 "09:00"
+    maxRecommendationsPerDay: int("maxRecommendationsPerDay").default(3),
+    enabledRecommendationTypes: json("enabledRecommendationTypes"), // ["question", "learning_path", "resource"]
+    isActive: boolean("isActive").default(true),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    studentIdx: index("config_student_idx").on(table.studentId),
+  })
+);
+export type PushRuleConfig = typeof pushRuleConfigs.$inferSelect;
+export type InsertPushRuleConfig = typeof pushRuleConfigs.$inferInsert;
+
+/**
+ * 推送历史表 - 记录所有推送的历史
+ */
+export const pushHistory = mysqlTable(
+  "push_history",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    recommendationId: int("recommendationId").notNull(),
+    pushMethod: mysqlEnum("pushMethod", ["notification", "email", "in_app"]).default("in_app"),
+    sentAt: timestamp("sentAt").defaultNow().notNull(),
+    viewedAt: timestamp("viewedAt"),
+    clickedAt: timestamp("clickedAt"),
+    isViewed: boolean("isViewed").default(false),
+    isClicked: boolean("isClicked").default(false),
+  },
+  (table) => ({
+    studentIdx: index("push_student_idx").on(table.studentId),
+    recommendationIdx: index("push_rec_idx").on(table.recommendationId),
+    sentIdx: index("push_sent_idx").on(table.sentAt),
+  })
+);
+export type PushHistory = typeof pushHistory.$inferSelect;
+export type InsertPushHistory = typeof pushHistory.$inferInsert;
+
+
+/**
+ * 学历记录表 - 存储学生的教育背景
+ */
+export const educationRecords = mysqlTable(
+  "education_records",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    school: varchar("school", { length: 255 }).notNull(),
+    degree: mysqlEnum("degree", ["high_school", "associate", "bachelor", "master", "phd"]).notNull(),
+    major: varchar("major", { length: 255 }),
+    startDate: timestamp("startDate").notNull(),
+    endDate: timestamp("endDate"),
+    gpa: decimal("gpa", { precision: 3, scale: 2 }),
+    certificateNumber: varchar("certificateNumber", { length: 100 }),
+    verificationStatus: mysqlEnum("verificationStatus", ["pending", "verified", "failed"]).default("pending"),
+    verifiedAt: timestamp("verifiedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    studentIdx: index("edu_student_idx").on(table.studentId),
+    statusIdx: index("edu_status_idx").on(table.verificationStatus),
+  })
+);
+export type EducationRecord = typeof educationRecords.$inferSelect;
+export type InsertEducationRecord = typeof educationRecords.$inferInsert;
+
+/**
+ * 毕业证表 - 存储学生的毕业证信息
+ */
+export const diplomas = mysqlTable(
+  "diplomas",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    studentId: int("studentId").notNull(),
+    educationRecordId: int("educationRecordId").notNull(),
+    certificateNumber: varchar("certificateNumber", { length: 100 }).notNull(),
+    issueDate: timestamp("issueDate").notNull(),
+    expiryDate: timestamp("expiryDate"),
+    fileUrl: text("fileUrl"),
+    verificationStatus: mysqlEnum("verificationStatus", ["pending", "verified", "failed"]).default("pending"),
+    verifiedAt: timestamp("verifiedAt"),
+    verificationMethod: mysqlEnum("verificationMethod", ["manual", "xuesinwang", "school_api"]).default("manual"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    studentIdx: index("diploma_student_idx").on(table.studentId),
+    statusIdx: index("diploma_status_idx").on(table.verificationStatus),
+    certIdx: index("diploma_cert_idx").on(table.certificateNumber),
+  })
+);
+export type Diploma = typeof diplomas.$inferSelect;
+export type InsertDiploma = typeof diplomas.$inferInsert;
