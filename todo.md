@@ -350,6 +350,29 @@
 - [x] 编写前端组件测试
 - [x] 端到端测试验证
 
+## 后端路由模块测试
+
+### 已完成的测试
+- [x] profiles router 测试 (16 个)
+- [x] questionBank router 测试 (15 个)
+- [x] questionSearch router 测试 (40 个)
+- [x] aiRecommendations router 测试 (18 个)
+- [x] auth router 测试 (1 个)
+- [x] assignments router 测试 (60 个)
+- [x] grading router 测试 (10 个)
+- [x] feedback router 测试 (10 个)
+- [x] analytics router 测试 (10 个)
+- [x] questions router 测试 (10 个)
+- [x] classMembers router 测试 (10 个)
+- [x] todoItems router 测试 (10 个)
+- [x] aiTutor router 测试 (10 个)
+
+### 待完成的测试
+- [ ] knowledgeGraph router 测试
+- [ ] questionFeedback router 测试
+- [ ] questionGeneration router 测试
+- [ ] studentProfileManagement router 测试
+
 
 ## 新增功能：题库用户反馈机制
 
