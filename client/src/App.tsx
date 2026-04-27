@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import StudentQuiz from "./pages/StudentQuiz";
 import PublishQuestionBank from "./pages/PublishQuestionBank";
+import QuestionBank from "./pages/QuestionBank";
 import Dashboard from "@/pages/Dashboard";
 import Classes from "@/pages/Classes";
 import Assignments from "@/pages/Assignments";
@@ -44,6 +45,7 @@ function Router() {
       <Route path={"/generate-questions"} component={GenerateQuestions} />
       <Route path={"/quiz"} component={StudentQuiz} />
       <Route path={"/publish-quiz"} component={PublishQuestionBank} />
+      <Route path={"/question-bank"} component={QuestionBank} />
       <Route path={"/feedback/:classId"} component={StudentFeedback} />
       <Route path={"/evaluation/:classId"} component={TeacherEvaluation} />
       <Route path={"/feedback-analytics/:classId"} component={FeedbackAnalytics} />
