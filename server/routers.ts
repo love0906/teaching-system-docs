@@ -17,7 +17,7 @@ import { feedbackRouter } from "./routers/feedback";
 import { todoItemsRouter } from "./routers/todoItems";
 import { aiTutorRouter } from "./routers/aiTutor";
 import { aiRecommendationsRouter } from "./routers/aiRecommendations";
-import { studentProfileManagementRouter } from "./routers/studentProfileManagement";
+// import { studentProfileManagementRouter } from "./routers/studentProfileManagement";
 
 // Classes Router
 const classRouter = router({
@@ -160,7 +160,7 @@ export const appRouter = router({
   classes: classRouter,
   classMembers: classMembersRouter,
   assignments: assignmentsRouter,
-  studentProfile: studentProfileRouter,
+  // studentProfile: studentProfileRouter,
   questions: questionRouter,
   grading: gradingRouter,
   analytics: analyticsRouter,
@@ -171,7 +171,7 @@ export const appRouter = router({
   todoItems: todoItemsRouter,
   aiTutor: aiTutorRouter,
   aiRecommendations: aiRecommendationsRouter,
-  studentProfileManagement: studentProfileManagementRouter,
+  // studentProfileManagement: studentProfileManagementRouter,
 });
 
 export type AppRouter = typeof appRouter;
