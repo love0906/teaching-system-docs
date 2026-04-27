@@ -6,6 +6,7 @@ import { MessageInput } from './components/MessageInput';
 import { ChatHeader } from './components/ChatHeader';
 import { ChatFooter } from './components/ChatFooter';
 import { Conversation } from './types';
+import { trpc } from '@/lib/trpc';
 
 interface ChatBoxProps {
   courseId: number;
@@ -23,6 +24,13 @@ export function ChatBox({
   theme = 'light',
 }: ChatBoxProps) {
   const store = useChatStore();
+  const sendMessageMutation = trpc.aiTutor.sendMessage.useMutation();
+  const createConversationMutation = trpc.aiTutor.createConversation.useMutation();
+  const getConversationQuery = trpc.aiTutor.getConversation.useQuery(
+    { conversationId: store.currentConversationId || '' },
+    { enabled: !!store.currentConversationId }
+  );
+
   const {
     messages,
     isLoading,
@@ -38,16 +46,38 @@ export function ChatBox({
       store.setCurrentConversation(conversationId);
     } else {
       // 创建新对话
-      const newConversation: Conversation = {
-        id: `conv_${Date.now()}`,
-        courseId,
-        messages: [],
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      store.setCurrentConversation(newConversation.id);
+      createConversationMutation.mutate(
+        { courseId },
+        {
+          onSuccess: (data) => {
+            store.setCurrentConversation(data.conversationId);
+          },
+        }
+      );
     }
-  }, [conversationId, courseId, store]);
+  }, [conversationId, courseId, store, createConversationMutation]);
+
+  // 处理发送消息
+  const handleSendMessage = (content: string) => {
+    if (!store.currentConversationId) return;
+
+    sendMessageMutation.mutate(
+      {
+        conversationId: store.currentConversationId,
+        courseId,
+        message: content,
+      },
+      {
+        onSuccess: (data) => {
+          // 消息已发送，UI 会自动更新
+          setInputValue('');
+        },
+        onError: (error) => {
+          store.setError(error.message);
+        },
+      }
+    );
+  };
 
   const positionClasses =
     position === 'bottom-right'
@@ -70,11 +100,11 @@ export function ChatBox({
         </div>
       )}
 
-      <MessageList messages={messages} isLoading={isLoading} />
+      <MessageList messages={messages} isLoading={sendMessageMutation.isPending} />
 
       <MessageInput
-        onSend={sendMessage}
-        isLoading={isLoading}
+        onSend={handleSendMessage}
+        isLoading={sendMessageMutation.isPending}
       />
 
       <ChatFooter />

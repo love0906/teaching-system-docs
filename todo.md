@@ -200,3 +200,37 @@
 - [x] 待办事项优先级排序（按截止时间）
 - [x] 待办事项快速操作（跳转、标记完成）
 - [x] 待办事项统计卡片
+
+## 新增功能：AI 助教（RAG、多轮对话）
+
+### AI 助教前端 ChatBox 组件
+- [x] ChatBox 主组件架构
+- [x] 消息列表组件（MessageList）
+- [x] 消息项组件（MessageItem）
+- [x] 用户消息组件（UserMessage）
+- [x] AI 消息组件（AssistantMessage）
+- [x] 消息输入组件（MessageInput）
+- [x] ChatHeader 和 ChatFooter 组件
+- [x] Zustand 状态管理 Store
+- [x] useChat 自定义 hook
+- [x] 类型定义系统（Message、Conversation、API）
+- [x] AI 助教页面集成
+- [x] 路由配置
+
+### AI 助教后端 API（待实现）
+- [ ] 消息发送 API
+- [ ] 对话管理 API
+- [ ] 流式响应处理
+- [ ] 知识库检索 API
+- [ ] 个性化推荐 API
+
+### AI 助教集成（待实现）
+- [ ] 后端 API 集成
+- [ ] 前后端联调
+- [ ] 错误处理
+- [ ] 性能优化
+
+### AI 助教文档
+- [x] AI 助教实现方案分析文档
+- [x] AI 助教详细设计文档
+- [x] ChatBox 组件前端开发计划
