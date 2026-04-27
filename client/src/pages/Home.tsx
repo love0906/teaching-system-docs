@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
 import Sidebar from "@/components/Sidebar";
 import FeatureCard from "@/components/FeatureCard";
 import DatabaseTable from "@/components/DatabaseTable";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpen } from "lucide-react";
 
 export default function Home() {
+  const { user, loading, error, isAuthenticated, logout } = useAuth();
   const [activeSection, setActiveSection] = useState("introduction");
 
   // 构建导航项目
@@ -56,13 +58,22 @@ export default function Home() {
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   教学辅助系统
                 </h1>
-                <p className="text-xs text-muted-foreground">互动式设计文档</p>
+                <p className="text-xs text-muted-foreground">
+                  {isAuthenticated ? `欢迎, ${user?.name}` : "互动式设计文档"}
+                </p>
               </div>
             </div>
-            <Button variant="outline" size="sm" className="gap-2">
-              <ExternalLink className="w-4 h-4" />
-              下载文档
-            </Button>
+            <div className="flex items-center gap-3">
+              <Button variant="outline" size="sm" className="gap-2">
+                <ExternalLink className="w-4 h-4" />
+                下载文档
+              </Button>
+              {isAuthenticated && (
+                <Button variant="outline" size="sm" onClick={logout}>
+                  退出登录
+                </Button>
+              )}
+            </div>
           </div>
         </header>
 
