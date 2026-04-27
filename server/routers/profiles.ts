@@ -1,9 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
+import { getDb } from "../db";
+import { studentProfiles } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
 
 export const profileRouter = router({
-  updateProfile: publicProcedure
+  updateProfile: protectedProcedure
     .input(z.object({
       studentId: z.number(),
       learningAbilityScore: z.number().min(0).max(100).optional(),
@@ -33,7 +36,7 @@ export const profileRouter = router({
       }
     }),
 
-  getProfile: publicProcedure
+  getProfile: protectedProcedure
     .input(z.object({
       studentId: z.number(),
     }))
@@ -50,7 +53,7 @@ export const profileRouter = router({
       };
     }),
 
-  listProfiles: publicProcedure
+  listProfiles: protectedProcedure
     .input(z.object({
       classId: z.number().optional(),
       limit: z.number().default(10),
