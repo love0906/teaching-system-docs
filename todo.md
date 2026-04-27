@@ -123,6 +123,11 @@
 - [x] 安全加固
 - [x] 部署上线
 - [x] 文档编写
+- [x] 创建部署脚本（start-dev.sh, start-prod.sh, start-dev.bat, start-prod.bat）
+- [x] 创建 Docker 部署配置（docker-compose.yml, Dockerfile）
+- [x] 创建 Nginx 反向代理配置（nginx.conf）
+- [x] 创建 MySQL 数据库初始化脚本（init.sql）
+- [x] 编写部署脚本使用指南（deployment-scripts/README.md）
 
 ---
 
