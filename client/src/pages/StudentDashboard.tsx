@@ -10,7 +10,7 @@ export default function StudentDashboard() {
   const [, setLocation] = useLocation();
 
   // 获取学生档案
-  const { data: profile, isLoading: profileLoading } = trpc.studentProfile.getProfile.useQuery(
+  const { data: profile, isLoading: profileLoading } = trpc.profiles.getProfile.useQuery(
     { studentId: user?.id || 1 },
     { enabled: !!user?.id }
   );

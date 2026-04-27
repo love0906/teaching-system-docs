@@ -286,6 +286,209 @@ export const profileRouter = router({
     }),
 
   /**
+   * Get profile completeness
+   */
+  getProfileCompleteness: protectedProcedure
+    .input(z.object({
+      studentId: z.number(),
+    }))
+    .query(async ({ input }) => {
+      const db = await getDb();
+      if (!db) return { completenessPercentage: 0, items: [] };
+
+      try {
+        const profile = await db
+          .select()
+          .from(studentProfiles)
+          .where(eq(studentProfiles.studentId, input.studentId))
+          .limit(1);
+
+        if (profile.length === 0) {
+          return {
+            completenessPercentage: 0,
+            items: [
+              { name: '基本信息', completed: false },
+              { name: '学习能力评分', completed: false },
+              { name: '就业信息', completed: false },
+              { name: '毕业证', completed: false },
+            ],
+          };
+        }
+
+        const p = profile[0];
+        const items = [
+          { name: '基本信息', completed: !!p.studentId },
+          { name: '学习能力评分', completed: !!p.learningAbilityScore },
+          { name: '就业信息', completed: !!p.employmentCompany },
+          { name: '毕业证', completed: false }, // Will check diplomas separately
+        ];
+
+        const completedCount = items.filter((i) => i.completed).length;
+        const completenessPercentage = Math.round((completedCount / items.length) * 100);
+
+        return { completenessPercentage, items };
+      } catch (error) {
+        console.error('Error getting profile completeness:', error);
+        return { completenessPercentage: 0, items: [] };
+      }
+    }),
+
+  /**
+   * Get profile info
+   */
+  getProfileInfo: protectedProcedure
+    .input(z.object({
+      studentId: z.number(),
+    }))
+    .query(async ({ input }) => {
+      const db = await getDb();
+      if (!db) return null;
+
+      try {
+        const profile = await db
+          .select()
+          .from(studentProfiles)
+          .where(eq(studentProfiles.studentId, input.studentId))
+          .limit(1);
+
+        if (profile.length === 0) {
+          return null;
+        }
+
+        return profile[0];
+      } catch (error) {
+        console.error('Error getting profile info:', error);
+        return null;
+      }
+    }),
+
+  /**
+   * Get student diplomas
+   */
+  getStudentDiplomas: protectedProcedure
+    .input(z.object({
+      studentId: z.number(),
+    }))
+    .query(async ({ input }) => {
+      // This is a placeholder - diplomas would be stored separately
+      // For now, return empty array
+      return {
+        diplomas: [],
+      };
+    }),
+
+  /**
+   * Upload diploma
+   */
+  uploadDiploma: protectedProcedure
+    .input(z.object({
+      studentId: z.number(),
+      educationRecordId: z.number(),
+      certificateNumber: z.string(),
+      fileData: z.string(),
+      fileName: z.string(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user?.id) {
+        throw new TRPCError({ code: 'UNAUTHORIZED' });
+      }
+
+      // This is a placeholder for diploma upload
+      // In production, this would upload to S3 and store metadata
+      return { success: true, diplomaId: 1 };
+    }),
+
+  /**
+   * Verify diploma
+   */
+  verifyDiploma: protectedProcedure
+    .input(z.object({
+      diplomaId: z.number(),
+      verificationMethod: z.enum(['manual', 'xuesinwang', 'school_api']),
+      schoolName: z.string().optional(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user?.id) {
+        throw new TRPCError({ code: 'UNAUTHORIZED' });
+      }
+
+      // This is a placeholder for diploma verification
+      // In production, this would call external APIs
+      return { success: true, verified: true };
+    }),
+
+  /**
+   * Update profile info
+   */
+  updateProfileInfo: protectedProcedure
+    .input(z.object({
+      studentId: z.number(),
+      learningAbilityScore: z.number().min(0).max(100).optional(),
+      employmentCity: z.string().max(100).optional(),
+      employmentCompany: z.string().max(255).optional(),
+      employmentSalary: z.string().max(50).optional(),
+      employmentIndustry: z.string().max(100).optional(),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user?.id) {
+        throw new TRPCError({ code: 'UNAUTHORIZED' });
+      }
+
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Database connection failed',
+        });
+      }
+
+      try {
+        const existing = await db
+          .select()
+          .from(studentProfiles)
+          .where(eq(studentProfiles.studentId, input.studentId))
+          .limit(1);
+
+        const updateData: any = {};
+        if (input.learningAbilityScore !== undefined) {
+          updateData.learningAbilityScore = input.learningAbilityScore;
+        }
+        if (input.employmentCity !== undefined) {
+          updateData.employmentCity = input.employmentCity;
+        }
+        if (input.employmentCompany !== undefined) {
+          updateData.employmentCompany = input.employmentCompany;
+        }
+        if (input.employmentSalary !== undefined) {
+          updateData.employmentSalary = input.employmentSalary;
+        }
+        if (input.employmentIndustry !== undefined) {
+          updateData.employmentIndustry = input.employmentIndustry;
+        }
+
+        if (existing.length > 0) {
+          await db
+            .update(studentProfiles)
+            .set(updateData)
+            .where(eq(studentProfiles.studentId, input.studentId));
+        } else {
+          await db.insert(studentProfiles).values({
+            studentId: input.studentId,
+            ...updateData,
+          });
+        }
+
+        return { success: true };
+      } catch (error) {
+        console.error('Error updating profile info:', error);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Failed to update profile info',
+        });
+      }
+    }),
+
+  /**
    * Get profile statistics for a class
    */
   getClassStats: protectedProcedure

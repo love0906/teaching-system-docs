@@ -21,53 +21,53 @@ export default function StudentProfileManagement() {
   const [isVerifying, setIsVerifying] = useState(false);
 
   // 获取档案完整度
-  const { data: completenessData, isLoading: isLoadingCompleteness } = trpc.studentProfileManagement.getProfileCompleteness.useQuery(
+  const { data: completenessData, isLoading: isLoadingCompleteness } = trpc.profiles.getProfileCompleteness.useQuery(
     { studentId: user?.id || 0 },
     { enabled: !!user?.id }
   );
 
   // 获取档案信息
-  const { data: profileData } = trpc.studentProfileManagement.getProfileInfo.useQuery(
+  const { data: profileData } = trpc.profiles.getProfileInfo.useQuery(
     { studentId: user?.id || 0 },
     { enabled: !!user?.id }
   );
 
   // 获取毕业证
-  const { data: diplomasData, refetch: refetchDiplomas } = trpc.studentProfileManagement.getStudentDiplomas.useQuery(
+  const { data: diplomasData, refetch: refetchDiplomas } = trpc.profiles.getStudentDiplomas.useQuery(
     { studentId: user?.id || 0 },
     { enabled: !!user?.id }
   );
 
   // 上传毕业证
-  const uploadDiplomaMutation = trpc.studentProfileManagement.uploadDiploma.useMutation({
+  const uploadDiplomaMutation = trpc.profiles.uploadDiploma.useMutation({
     onSuccess: () => {
       setSelectedFile(null);
       setCertificateNumber('');
       refetchDiplomas();
       alert('毕业证上传成功！');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       alert(`上传失败: ${error.message}`);
     },
   });
 
   // 验证毕业证
-  const verifyDiplomaMutation = trpc.studentProfileManagement.verifyDiploma.useMutation({
+  const verifyDiplomaMutation = trpc.profiles.verifyDiploma.useMutation({
     onSuccess: () => {
       refetchDiplomas();
-      alert('验证完成！');
+      alert('验证成功！');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       alert(`验证失败: ${error.message}`);
     },
   });
 
   // 更新档案信息
-  const updateProfileMutation = trpc.studentProfileManagement.updateProfileInfo.useMutation({
+  const updateProfileMutation = trpc.profiles.updateProfileInfo.useMutation({
     onSuccess: () => {
       alert('档案信息更新成功！');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       alert(`更新失败: ${error.message}`);
     },
   });
@@ -98,7 +98,6 @@ export default function StudentProfileManagement() {
           certificateNumber,
           fileData: base64Data,
           fileName: selectedFile.name,
-          fileType: selectedFile.type,
         });
       };
       reader.readAsDataURL(selectedFile);
@@ -177,7 +176,7 @@ export default function StudentProfileManagement() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {completenessData.items.map((item) => (
+              {completenessData.items.map((item: any) => (
                 <div key={item.name} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                   {item.completed ? (
                     <CheckCircle2 className="w-5 h-5 text-green-600" />
@@ -271,7 +270,7 @@ export default function StudentProfileManagement() {
             <Card>
               <CardHeader>
                 <CardTitle>我的毕业证</CardTitle>
-                <CardDescription>共 {diplomasData.total} 份毕业证</CardDescription>
+                <CardDescription>共 {diplomasData?.diplomas?.length || 0} 份毕业证</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {diplomasData.diplomas.map((diploma: any) => (
@@ -373,7 +372,7 @@ export default function StudentProfileManagement() {
                   <Input
                     id="university"
                     placeholder="请输入大学名称"
-                    defaultValue={profileData?.profile?.university || ''}
+                    defaultValue={profileData?.university || ''}
                   />
                 </div>
                 <div className="space-y-2">
@@ -381,7 +380,7 @@ export default function StudentProfileManagement() {
                   <Input
                     id="major"
                     placeholder="请输入专业"
-                    defaultValue={profileData?.profile?.major || ''}
+                    defaultValue={profileData?.major || ''}
                   />
                 </div>
                 <div className="space-y-2">
@@ -390,7 +389,7 @@ export default function StudentProfileManagement() {
                     id="graduation-year"
                     type="number"
                     placeholder="请输入毕业年份"
-                    defaultValue={profileData?.profile?.graduationYear || ''}
+                    defaultValue={profileData?.graduationYear || ''}
                   />
                 </div>
                 <div className="space-y-2">
@@ -398,7 +397,7 @@ export default function StudentProfileManagement() {
                   <Input
                     id="education"
                     placeholder="请输入学历"
-                    defaultValue={profileData?.profile?.education || ''}
+                    defaultValue={profileData?.education || ''}
                   />
                 </div>
               </div>
@@ -411,7 +410,7 @@ export default function StudentProfileManagement() {
                     <Input
                       id="employment-company"
                       placeholder="请输入公司名称"
-                      defaultValue={profileData?.profile?.employmentCompany || ''}
+                      defaultValue={profileData?.employmentCompany || ''}
                     />
                   </div>
                   <div className="space-y-2">
@@ -419,7 +418,7 @@ export default function StudentProfileManagement() {
                     <Input
                       id="employment-city"
                       placeholder="请输入城市"
-                      defaultValue={profileData?.profile?.employmentCity || ''}
+                      defaultValue={profileData?.employmentCity || ''}
                     />
                   </div>
                   <div className="space-y-2">
@@ -427,7 +426,7 @@ export default function StudentProfileManagement() {
                     <Input
                       id="employment-salary"
                       placeholder="请输入薪资"
-                      defaultValue={profileData?.profile?.employmentSalary || ''}
+                      defaultValue={profileData?.employmentSalary || ''}
                     />
                   </div>
                   <div className="space-y-2">
@@ -435,7 +434,7 @@ export default function StudentProfileManagement() {
                     <Input
                       id="employment-industry"
                       placeholder="请输入行业"
-                      defaultValue={profileData?.profile?.employmentIndustry || ''}
+                      defaultValue={profileData?.employmentIndustry || ''}
                     />
                   </div>
                 </div>

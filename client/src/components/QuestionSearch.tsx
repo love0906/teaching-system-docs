@@ -277,7 +277,7 @@ export function QuestionSearch({ courseId, onQuestionSelect }: QuestionSearchPro
                                 : 'bg-red-50 text-red-700'
                             }`}
                           >
-                            {difficultyLabels[question.difficulty] || question.difficulty}
+                            {difficultyLabels[question.difficulty as string] || question.difficulty}
                           </Badge>
                         </div>
                       </div>

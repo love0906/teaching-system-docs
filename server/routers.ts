@@ -18,6 +18,7 @@ import { todoItemsRouter } from "./routers/todoItems";
 import { aiTutorRouter } from "./routers/aiTutor";
 import { aiRecommendationsRouter } from "./routers/aiRecommendations";
 import { questionSearchRouter } from "./routers/questionSearch";
+import { questionFeedbackRouter } from "./routers/questionFeedback";
 // import { studentProfileManagementRouter } from "./routers/studentProfileManagement";
 
 // Classes Router
@@ -161,6 +162,7 @@ export const appRouter = router({
   classes: classRouter,
   classMembers: classMembersRouter,
   assignments: assignmentsRouter,
+  profiles: profileRouter,
   // studentProfile: studentProfileRouter,
   questions: questionRouter,
   grading: gradingRouter,
@@ -173,6 +175,7 @@ export const appRouter = router({
   aiTutor: aiTutorRouter,
   aiRecommendations: aiRecommendationsRouter,
   questionSearch: questionSearchRouter,
+  questionFeedback: questionFeedbackRouter,
   // studentProfileManagement: studentProfileManagementRouter,
 });
 
