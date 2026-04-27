@@ -40,7 +40,17 @@ export const questionRouter = router({
           ]
         });
 
-        const content = response.choices[0]?.message?.content || "[]";
+        let content = "";
+        const messageContent = response.choices[0]?.message?.content;
+        if (typeof messageContent === 'string') {
+          content = messageContent;
+        } else if (Array.isArray(messageContent)) {
+          const textContent = messageContent.find((c: any) => c.type === 'text');
+          content = (textContent as any)?.text || "[]";
+        } else {
+          content = "[]";
+        }
+        
         const questions = JSON.parse(content);
         
         return {
