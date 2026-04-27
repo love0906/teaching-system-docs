@@ -12,17 +12,17 @@ import { toast } from "sonner";
 export default function Classes() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: "", description: "", classSize: 0 });
+  const [formData, setFormData] = useState({ name: "", courseId: 1, classSize: 0 });
 
-  const { data: classes, isLoading, refetch } = trpc.classes.getTeacherClasses.useQuery(
-    undefined,
+  const { data: classes, isLoading, refetch } = trpc.classes.list.useQuery(
+    { limit: 10, offset: 0 },
     { enabled: !!user }
   );
 
   const createMutation = trpc.classes.create.useMutation({
     onSuccess: () => {
       toast.success("班级创建成功");
-      setFormData({ name: "", description: "", classSize: 0 });
+      setFormData({ name: "", courseId: 1, classSize: 0 });
       setOpen(false);
       refetch();
     },
@@ -38,7 +38,7 @@ export default function Classes() {
     }
     createMutation.mutate({
       name: formData.name,
-      description: formData.description,
+          courseId: formData.courseId,
       classSize: formData.classSize,
     });
   };
@@ -81,9 +81,9 @@ export default function Classes() {
                   <Label htmlFor="description">班级描述</Label>
                   <Input
                     id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="班级简介"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="班级名称"
                   />
                 </div>
                 <div>
@@ -113,7 +113,7 @@ export default function Classes() {
                     <BookOpen className="w-5 h-5" />
                     {cls.name}
                   </CardTitle>
-                  <CardDescription>{cls.description}</CardDescription>
+                  <CardDescription>课程ID: {cls.courseId}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
