@@ -16,6 +16,7 @@ import { knowledgeGraphRouter } from "./routers/knowledgeGraph";
 import { feedbackRouter } from "./routers/feedback";
 import { todoItemsRouter } from "./routers/todoItems";
 import { aiTutorRouter } from "./routers/aiTutor";
+import { aiRecommendationsRouter } from "./routers/aiRecommendations";
 
 // Classes Router
 const classRouter = router({
@@ -168,6 +169,7 @@ export const appRouter = router({
   feedback: feedbackRouter,
   todoItems: todoItemsRouter,
   aiTutor: aiTutorRouter,
+  aiRecommendations: aiRecommendationsRouter,
 });
 
 export type AppRouter = typeof appRouter;

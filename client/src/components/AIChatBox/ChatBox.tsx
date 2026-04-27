@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useChat } from './hooks/useChat';
 import { useChatStore } from './store/chatStore';
 import { MessageList } from './components/MessageList';
 import { MessageInput } from './components/MessageInput';
 import { ChatHeader } from './components/ChatHeader';
 import { ChatFooter } from './components/ChatFooter';
+import { RecommendationPush } from './components/RecommendationPush';
 import { Conversation } from './types';
 import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/_core/hooks/useAuth';
 
 interface ChatBoxProps {
   courseId: number;
@@ -14,6 +16,7 @@ interface ChatBoxProps {
   onClose?: () => void;
   position?: 'bottom-right' | 'full-screen';
   theme?: 'light' | 'dark';
+  enableRecommendations?: boolean;
 }
 
 export function ChatBox({
@@ -29,6 +32,14 @@ export function ChatBox({
   const getConversationQuery = trpc.aiTutor.getConversation.useQuery(
     { conversationId: store.currentConversationId || '' },
     { enabled: !!store.currentConversationId }
+  );
+
+  const { user } = useAuth();
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [recommendedResources, setRecommendedResources] = useState<any[]>([]);
+  const recommendationsQuery = trpc.aiRecommendations.analyzeAndRecommend.useQuery(
+    { studentId: user?.id || 0, courseId, limit: 5 },
+    { enabled: false }
   );
 
   const {
@@ -79,6 +90,20 @@ export function ChatBox({
     );
   };
 
+  // 处理推送推荐
+  const handlePushRecommendations = async () => {
+    if (!user?.id) return;
+    try {
+      const result = await recommendationsQuery.refetch();
+      if (result.data) {
+        setRecommendedResources(result.data.recommendations);
+        setShowRecommendations(true);
+      }
+    } catch (error) {
+      console.error('Failed to get recommendations:', error);
+    }
+  };
+
   const positionClasses =
     position === 'bottom-right'
       ? 'fixed bottom-4 right-4 w-96 h-96'
@@ -107,7 +132,21 @@ export function ChatBox({
         isLoading={sendMessageMutation.isPending}
       />
 
-      <ChatFooter />
+      {showRecommendations && recommendedResources.length > 0 && (
+        <div className="p-4 bg-blue-50 border-t border-blue-200 max-h-96 overflow-y-auto">
+          <RecommendationPush
+            resources={recommendedResources}
+            onFeedback={(resourceId, feedback) => {
+              console.log(`Feedback for ${resourceId}: ${feedback}`);
+            }}
+            onResourceClick={(resource) => {
+              console.log('Clicked resource:', resource);
+            }}
+          />
+        </div>
+      )}
+
+      <ChatFooter onToggleRecommendations={handlePushRecommendations} />
     </div>
   );
 }

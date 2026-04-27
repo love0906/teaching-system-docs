@@ -46,9 +46,9 @@ function Router() {
       <Route path={"/publish-quiz"} component={PublishQuestionBank} />
       <Route path={"/feedback/:classId"} component={StudentFeedback} />
       <Route path={"/evaluation/:classId"} component={TeacherEvaluation} />
-        <Route path="/feedback-analytics/:classId" component={FeedbackAnalytics} />
-      <Route path="/ai-tutor" component={AITutorPage} />
-      <Route path="/404" component={NotFound} />
+      <Route path={"/feedback-analytics/:classId"} component={FeedbackAnalytics} />
+      <Route path={"/ai-tutor"} component={AITutorPage} />
+      <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
