@@ -290,3 +290,52 @@ export const questionComments = mysqlTable(
 
 export type QuestionComment = typeof questionComments.$inferSelect;
 export type InsertQuestionComment = typeof questionComments.$inferInsert;
+
+/**
+ * 教师评价表 - 存储教师对学生的评价
+ */
+export const teacherEvaluations = mysqlTable(
+  "teacher_evaluations",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    teacherId: int("teacherId").notNull(),
+    studentId: int("studentId").notNull(),
+    classId: int("classId").notNull(),
+    participationScore: int("participationScore"), // 参与度评分 (1-5)
+    understandingScore: int("understandingScore"), // 理解度评分 (1-5)
+    progressScore: int("progressScore"), // 进度评分 (1-5)
+    comment: text("comment"), // 评价备注
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    teacherIdx: index("eval_teacher_idx").on(table.teacherId),
+    studentIdx: index("eval_student_idx").on(table.studentId),
+    classIdx: index("eval_class_idx").on(table.classId),
+  })
+);
+export type TeacherEvaluation = typeof teacherEvaluations.$inferSelect;
+export type InsertTeacherEvaluation = typeof teacherEvaluations.$inferInsert;
+
+/**
+ * 反馈统计表 - 存储反馈的聚合统计数据
+ */
+export const feedbackStats = mysqlTable(
+  "feedback_stats",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    classId: int("classId").notNull(),
+    type: mysqlEnum("type", ["knowledge_point", "teaching", "question", "overall"]).notNull(),
+    targetId: int("targetId"), // 对应的知识点、讲解等的 ID
+    totalFeedback: int("totalFeedback").default(0), // 总反馈数
+    avgRating: decimal("avgRating", { precision: 3, scale: 2 }).default("0"), // 平均评分
+    ratingDistribution: json("ratingDistribution"), // 评分分布 {1: count, 2: count, ...}
+    lastUpdated: timestamp("lastUpdated").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    classIdx: index("stats_class_idx").on(table.classId),
+    typeIdx: index("stats_type_idx").on(table.type),
+  })
+);
+export type FeedbackStats = typeof feedbackStats.$inferSelect;
+export type InsertFeedbackStats = typeof feedbackStats.$inferInsert;

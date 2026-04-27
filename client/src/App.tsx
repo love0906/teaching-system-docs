@@ -20,6 +20,8 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import ClassDetail from "./pages/ClassDetail";
 import AssignmentDetail from "./pages/AssignmentDetail";
+import StudentFeedback from "./pages/StudentFeedback";
+import TeacherEvaluation from "./pages/TeacherEvaluation";
 
 function Router() {
   return (
@@ -40,6 +42,8 @@ function Router() {
       <Route path={"/generate-questions"} component={GenerateQuestions} />
       <Route path={"/quiz"} component={StudentQuiz} />
       <Route path={"/publish-quiz"} component={PublishQuestionBank} />
+      <Route path={"/feedback/:classId"} component={StudentFeedback} />
+      <Route path={"/evaluation/:classId"} component={TeacherEvaluation} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

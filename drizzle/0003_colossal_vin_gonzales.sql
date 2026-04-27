@@ -1,0 +1,1 @@
+ALTER TABLE `feedback_stats` MODIFY COLUMN `avgRating` decimal(3,2) DEFAULT '0';
