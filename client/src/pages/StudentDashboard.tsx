@@ -1,7 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookOpen, CheckCircle, Clock, TrendingUp, AlertCircle, Plus } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, TrendingUp, AlertCircle, Plus, ListTodo, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 
@@ -12,6 +12,24 @@ export default function StudentDashboard() {
   // 获取学生档案
   const { data: profile, isLoading: profileLoading } = trpc.studentProfile.getProfile.useQuery(
     { studentId: user?.id || 1 },
+    { enabled: !!user?.id }
+  );
+
+  // 获取待办事项统计
+  const { data: todoStats } = trpc.todoItems.getTodoStats.useQuery(
+    { studentId: user?.id || 1 },
+    { enabled: !!user?.id }
+  );
+
+  // 获取待办作业
+  const { data: pendingAssignments } = trpc.todoItems.getPendingAssignments.useQuery(
+    { studentId: user?.id || 1, limit: 5 },
+    { enabled: !!user?.id }
+  );
+
+  // 获取待完成反馈
+  const { data: pendingFeedback } = trpc.todoItems.getPendingFeedback.useQuery(
+    { studentId: user?.id || 1, limit: 5 },
     { enabled: !!user?.id }
   );
 
@@ -74,7 +92,7 @@ export default function StudentDashboard() {
               <CardTitle className="text-sm font-medium text-gray-600">待完成作业</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-orange-600">5</div>
+              <div className="text-3xl font-bold text-orange-600">{todoStats?.pending || 5}</div>
               <p className="text-xs text-gray-500 mt-2">份</p>
             </CardContent>
           </Card>
@@ -90,6 +108,154 @@ export default function StudentDashboard() {
               <p className="text-xs text-gray-500 mt-2">分</p>
             </CardContent>
           </Card>
+        </div>
+
+        {/* 我的待办事项 */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <ListTodo className="w-6 h-6 text-blue-600" />
+            我的待办事项
+          </h2>
+
+          {/* 待办事项统计 */}
+          <div className="grid md:grid-cols-4 gap-4 mb-6">
+            <Card className="border-l-4 border-l-red-500">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-red-600">{todoStats?.urgent || 0}</div>
+                  <div className="text-sm text-muted-foreground mt-2 flex items-center justify-center gap-1">
+                    <Zap size={16} className="text-red-600" />
+                    紧急待办
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-l-4 border-l-orange-500">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-orange-600">{todoStats?.pending || 0}</div>
+                  <div className="text-sm text-muted-foreground mt-2">未提交作业</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-l-4 border-l-yellow-500">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-yellow-600">{todoStats?.submitted || 0}</div>
+                  <div className="text-sm text-muted-foreground mt-2">待批改作业</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-l-4 border-l-purple-500">
+              <CardContent className="pt-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-purple-600">{todoStats?.feedback || 0}</div>
+                  <div className="text-sm text-muted-foreground mt-2">待完成反馈</div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* 待办事项列表 */}
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* 待办作业 */}
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <CardTitle className="text-lg">待办作业</CardTitle>
+                <CardDescription>即将到期的作业和待批改的作业</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {pendingAssignments?.pending && pendingAssignments.pending.length > 0 ? (
+                  <div className="space-y-2">
+                    {pendingAssignments.pending.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`p-3 rounded-lg border-l-4 flex justify-between items-start cursor-pointer hover:shadow-md transition-shadow ${
+                          item.priority === "urgent"
+                            ? "border-l-red-500 bg-red-50"
+                            : item.priority === "high"
+                            ? "border-l-orange-500 bg-orange-50"
+                            : "border-l-blue-500 bg-blue-50"
+                        }`}
+                        onClick={() => setLocation("/assignments")}
+                      >
+                        <div>
+                          <p className="font-medium text-gray-900 text-sm">{item.title}</p>
+                          <p className="text-xs text-gray-600 mt-1">
+                            截止: {item.dueDate?.toLocaleDateString()}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-xs font-bold px-2 py-1 rounded whitespace-nowrap ml-2 ${
+                            item.priority === "urgent"
+                              ? "bg-red-200 text-red-800"
+                              : item.priority === "high"
+                              ? "bg-orange-200 text-orange-800"
+                              : "bg-blue-200 text-blue-800"
+                          }`}
+                        >
+                          {item.priority === "urgent" ? "紧急" : item.priority === "high" ? "高" : "普通"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-muted-foreground">
+                    <CheckCircle className="mx-auto mb-2" size={32} />
+                    <p>暂无待办作业</p>
+                  </div>
+                )}
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setLocation("/assignments")}
+                >
+                  查看所有作业
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* 待完成反馈 */}
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <CardTitle className="text-lg">待完成反馈</CardTitle>
+                <CardDescription>需要提交反馈的项目</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {pendingFeedback?.assignments && pendingFeedback.assignments.length > 0 ? (
+                  <div className="space-y-2">
+                    {pendingFeedback.assignments.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-3 rounded-lg border-l-4 border-l-purple-500 bg-purple-50 cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => setLocation("/feedback/1")}
+                      >
+                        <p className="font-medium text-gray-900 text-sm">{item.title}</p>
+                        <p className="text-xs text-gray-600 mt-1">
+                          提交于: {item.createdAt?.toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-muted-foreground">
+                    <CheckCircle className="mx-auto mb-2" size={32} />
+                    <p>暂无待完成反馈</p>
+                  </div>
+                )}
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setLocation("/feedback/1")}
+                >
+                  查看所有反馈
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* 主要功能区 */}
@@ -139,47 +305,6 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
 
-          {/* 待完成作业 */}
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-orange-600" />
-                待完成作业
-              </CardTitle>
-              <CardDescription>您需要提交的作业</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                {[
-                  { title: "Python 第 3 章练习", dueDate: "2026-04-30", course: "Python 编程基础" },
-                  { title: "HTML/CSS 项目", dueDate: "2026-05-05", course: "Web 开发入门" },
-                  { title: "数据分析报告", dueDate: "2026-05-10", course: "数据分析与可视化" },
-                ].map((assignment, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 bg-orange-50 rounded-lg hover:bg-orange-100 cursor-pointer transition-colors"
-                    onClick={() => setLocation("/assignments")}
-                  >
-                    <p className="font-medium text-gray-900">{assignment.title}</p>
-                    <div className="flex justify-between items-center mt-1">
-                      <p className="text-xs text-gray-600">{assignment.course}</p>
-                      <p className="text-xs font-medium text-orange-600">截止: {assignment.dueDate}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <Button
-                className="w-full"
-                onClick={() => setLocation("/assignments")}
-              >
-                查看所有作业
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* 学习进度和建议 */}
-        <div className="grid md:grid-cols-2 gap-8">
           {/* 学习进度 */}
           <Card>
             <CardHeader>
@@ -221,34 +346,34 @@ export default function StudentDashboard() {
               </div>
             </CardContent>
           </Card>
-
-          {/* 学习建议 */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-green-600" />
-                学习建议
-              </CardTitle>
-              <CardDescription>基于您的学习情况</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="p-3 border-l-4 border-green-500 bg-green-50 rounded">
-                  <p className="font-medium text-gray-900">✓ 保持良好</p>
-                  <p className="text-sm text-gray-600">您的作业完成率很高，继续保持！</p>
-                </div>
-                <div className="p-3 border-l-4 border-yellow-500 bg-yellow-50 rounded">
-                  <p className="font-medium text-gray-900">⚠ 需要加强</p>
-                  <p className="text-sm text-gray-600">Python 第 5 章的知识点掌握度较低，建议复习</p>
-                </div>
-                <div className="p-3 border-l-4 border-blue-500 bg-blue-50 rounded">
-                  <p className="font-medium text-gray-900">💡 推荐</p>
-                  <p className="text-sm text-gray-600">根据您的学习进度，推荐学习"数据结构与算法"</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
+
+        {/* 学习建议 */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 text-green-600" />
+              学习建议
+            </CardTitle>
+            <CardDescription>基于您的学习情况</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="p-3 border-l-4 border-green-500 bg-green-50 rounded">
+                <p className="font-medium text-gray-900">✓ 保持良好</p>
+                <p className="text-sm text-gray-600">您的作业完成率很高，继续保持！</p>
+              </div>
+              <div className="p-3 border-l-4 border-yellow-500 bg-yellow-50 rounded">
+                <p className="font-medium text-gray-900">⚠ 需要加强</p>
+                <p className="text-sm text-gray-600">Python 第 5 章的知识点掌握度较低，建议复习</p>
+              </div>
+              <div className="p-3 border-l-4 border-blue-500 bg-blue-50 rounded">
+                <p className="font-medium text-gray-900">💡 推荐</p>
+                <p className="text-sm text-gray-600">根据您的学习进度，推荐学习"数据结构与算法"</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

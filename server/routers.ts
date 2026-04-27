@@ -14,6 +14,7 @@ import { questionBankRouter } from "./routers/questionBank";
 import { questionGenerationRouter } from "./routers/questionGeneration";
 import { knowledgeGraphRouter } from "./routers/knowledgeGraph";
 import { feedbackRouter } from "./routers/feedback";
+import { todoItemsRouter } from "./routers/todoItems";
 
 // Classes Router
 const classRouter = router({
@@ -164,6 +165,7 @@ export const appRouter = router({
   questionGeneration: questionGenerationRouter,
   knowledgeGraph: knowledgeGraphRouter,
   feedback: feedbackRouter,
+  todoItems: todoItemsRouter,
 });
 
 export type AppRouter = typeof appRouter;
