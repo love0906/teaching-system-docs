@@ -17,7 +17,7 @@ export default function Dashboard() {
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
             <h1 className="text-4xl font-bold mb-2">教师仪表板</h1>
-            <p className="text-muted-foreground">欢迎, {user?.name}</p>
+            <p className="text-muted-foreground">欢迎, {user ? (user as any).name || 'User' : 'Guest'}</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -114,7 +114,7 @@ export default function Dashboard() {
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
             <h1 className="text-4xl font-bold mb-2">学生仪表板</h1>
-            <p className="text-muted-foreground">欢迎, {user?.name}</p>
+            <p className="text-muted-foreground">欢迎, {user ? (user as any).name || 'User' : 'Guest'}</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

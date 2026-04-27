@@ -16,7 +16,7 @@ export default function Classes() {
 
   const { data: classes, isLoading, refetch } = trpc.classes.getTeacherClasses.useQuery(
     undefined,
-    { enabled: user || user }
+    { enabled: !!user }
   );
 
   const createMutation = trpc.classes.create.useMutation({
