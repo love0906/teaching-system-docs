@@ -6,6 +6,9 @@ import Classes from "@/pages/Classes";
 import Assignments from "@/pages/Assignments";
 import StudentProfile from "@/pages/StudentProfile";
 import Questions from "@/pages/Questions";
+import AIGrading from "@/pages/AIGrading";
+import KnowledgeGraph from "@/pages/KnowledgeGraph";
+import Analytics from "@/pages/Analytics";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -20,6 +23,9 @@ function Router() {
       <Route path={"/assignments"} component={Assignments} />
       <Route path={"/profile"} component={StudentProfile} />
       <Route path={"/questions"} component={Questions} />
+      <Route path={"/ai-grading"} component={AIGrading} />
+      <Route path={"/knowledge-graph"} component={KnowledgeGraph} />
+      <Route path={"/analytics"} component={Analytics} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
