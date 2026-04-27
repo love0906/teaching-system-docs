@@ -16,12 +16,16 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import TeacherDashboard from "./pages/TeacherDashboard";
+import StudentDashboard from "./pages/StudentDashboard";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/teacher-dashboard"} component={TeacherDashboard} />
+      <Route path={"/student-dashboard"} component={StudentDashboard} />
       <Route path={"/classes"} component={Classes} />
       <Route path={"/assignments"} component={Assignments} />
       <Route path={"/profile"} component={StudentProfile} />
