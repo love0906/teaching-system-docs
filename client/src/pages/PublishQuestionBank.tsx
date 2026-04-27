@@ -13,7 +13,7 @@ import { toast } from "sonner";
 export default function PublishQuestionBank() {
   const { user } = useAuth();
   const [selectedBank, setSelectedBank] = useState<number | null>(null);
-  const [selectedStudents, setSelectedStudents] = useState<number[]>([]);
+  const [selectedClasses, setSelectedClasses] = useState<number[]>([]);
   const [dueDate, setDueDate] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -21,7 +21,7 @@ export default function PublishQuestionBank() {
     onSuccess: () => {
       toast.success("题库发布成功！");
       setSelectedBank(null);
-      setSelectedStudents([]);
+      setSelectedClasses([]);
       setDueDate("");
       setOpen(false);
     },
@@ -35,14 +35,14 @@ export default function PublishQuestionBank() {
       toast.error("请选择题库");
       return;
     }
-    if (selectedStudents.length === 0) {
-      toast.error("请选择至少一个学生");
+    if (selectedClasses.length === 0) {
+      toast.error("请选择至少一个班级");
       return;
     }
     publishMutation.mutate({
       bankId: selectedBank,
-      classId: 1,
-      studentIds: selectedStudents,
+      classId: selectedClasses[0] || 1,
+      studentIds: [],
       dueDate: dueDate ? new Date(dueDate) : undefined,
     });
   };
@@ -52,7 +52,7 @@ export default function PublishQuestionBank() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">发布题库</h1>
-          <p className="text-gray-600">选择题库并发布给学生</p>
+          <p className="text-gray-600">选择题库并发布给班级</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
@@ -115,35 +115,35 @@ export default function PublishQuestionBank() {
 
                 <Dialog open={open} onOpenChange={setOpen}>
                   <DialogTrigger asChild>
-                    <Button className="w-full">选择学生</Button>
+                    <Button className="w-full">选择班级</Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>选择学生</DialogTitle>
-                      <DialogDescription>选择要发布题库的学生</DialogDescription>
+                      <DialogTitle>选择班级</DialogTitle>
+                      <DialogDescription>选择要发布题库的班级</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-3 max-h-96 overflow-y-auto">
                       {[
-                        { id: 1, name: "张三" },
-                        { id: 2, name: "李四" },
-                        { id: 3, name: "王五" },
-                        { id: 4, name: "赵六" },
-                        { id: 5, name: "孙七" },
-                      ].map((student) => (
-                        <div key={student.id} className="flex items-center space-x-2">
+                        { id: 1, name: "Python 基础班 - 2026年春" },
+                        { id: 2, name: "Web 开发班 - 2026年春" },
+                        { id: 3, name: "数据分析班 - 2026年春" },
+                        { id: 4, name: "AI 应用班 - 2026年春" },
+                        { id: 5, name: "云计算班 - 2026年春" },
+                      ].map((cls) => (
+                        <div key={cls.id} className="flex items-center space-x-2">
                           <Checkbox
-                            id={`student-${student.id}`}
-                            checked={selectedStudents.includes(student.id)}
+                            id={`class-${cls.id}`}
+                            checked={selectedClasses.includes(cls.id)}
                             onCheckedChange={(checked) => {
                               if (checked) {
-                                setSelectedStudents([...selectedStudents, student.id]);
+                                setSelectedClasses([...selectedClasses, cls.id]);
                               } else {
-                                setSelectedStudents(selectedStudents.filter((id) => id !== student.id));
+                                setSelectedClasses(selectedClasses.filter((id) => id !== cls.id));
                               }
                             }}
                           />
-                          <Label htmlFor={`student-${student.id}`} className="cursor-pointer">
-                            {student.name}
+                          <Label htmlFor={`class-${cls.id}`} className="cursor-pointer">
+                            {cls.name}
                           </Label>
                         </div>
                       ))}
@@ -155,14 +155,14 @@ export default function PublishQuestionBank() {
                 </Dialog>
 
                 <div className="pt-4 border-t">
-                  <p className="text-sm text-gray-600 mb-2">已选择学生: {selectedStudents.length}</p>
+                  <p className="text-sm text-gray-600 mb-2">已选择班级: {selectedClasses.length}</p>
                   <Button
                     onClick={handlePublish}
-                    disabled={!selectedBank || selectedStudents.length === 0}
-                    className="w-full bg-green-600 hover:bg-green-700"
+                    disabled={publishMutation.isPending}
+                    className="w-full gap-2"
                   >
-                    <Send className="w-4 h-4 mr-2" />
-                    发布题库
+                    <Send className="w-4 h-4" />
+                    {publishMutation.isPending ? "发布中..." : "发布题库"}
                   </Button>
                 </div>
               </CardContent>
