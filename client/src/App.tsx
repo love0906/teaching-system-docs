@@ -22,6 +22,7 @@ import ClassDetail from "./pages/ClassDetail";
 import AssignmentDetail from "./pages/AssignmentDetail";
 import StudentFeedback from "./pages/StudentFeedback";
 import TeacherEvaluation from "./pages/TeacherEvaluation";
+import FeedbackAnalytics from "./pages/FeedbackAnalytics";
 
 function Router() {
   return (
@@ -44,6 +45,7 @@ function Router() {
       <Route path={"/publish-quiz"} component={PublishQuestionBank} />
       <Route path={"/feedback/:classId"} component={StudentFeedback} />
       <Route path={"/evaluation/:classId"} component={TeacherEvaluation} />
+      <Route path={"/feedback-analytics/:classId"} component={FeedbackAnalytics} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
