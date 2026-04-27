@@ -134,6 +134,20 @@
 
 ---
 
+## 技能开发与文档
+
+### teaching-system-builder 技能
+- [x] 创建技能框架和 SKILL.md
+- [x] 编写数据库 Schema 参考文档
+- [x] 编写 API 设计模式参考文档
+- [x] 编写前端设计模式参考文档
+- [x] 创建后端 router 模板
+- [x] 创建前端页面模板
+- [x] 创建数据库迁移脚本模板
+- [x] 编写技能 README 文档
+
+---
+
 ## 已完成
 - [x] 项目初始化
 - [x] 全栈框架配置（React + Express + PostgreSQL）
@@ -142,3 +156,4 @@
 - [x] 前端 UI 框架和页面
 - [x] 后端 API 框架
 - [x] LLM 集成框架
+- [x] teaching-system-builder 技能创建和文档
