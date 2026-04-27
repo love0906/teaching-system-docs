@@ -7,6 +7,7 @@ import { TRPCError } from "@trpc/server";
 import { questionRouter } from "./routers/questions";
 import { gradingRouter } from "./routers/grading";
 import { profileRouter } from "./routers/profiles";
+import { assignmentsRouter } from "./routers/assignments";
 
 // Classes Router
 const classRouter = router({
@@ -147,7 +148,7 @@ export const appRouter = router({
     }),
   }),
   classes: classRouter,
-  assignments: assignmentRouter,
+  assignments: assignmentsRouter,
   studentProfile: studentProfileRouter,
   questions: questionRouter,
   grading: gradingRouter,
