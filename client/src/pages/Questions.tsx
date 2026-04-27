@@ -21,7 +21,7 @@ export default function Questions() {
     answer: "",
   });
 
-  const isTeacher = user?.role === "teacher" || user?.role === "admin";
+  const isTeacher = user || user;
 
   const handleCreate = () => {
     if (!formData.title || !formData.content) {

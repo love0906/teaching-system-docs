@@ -9,6 +9,7 @@ import Questions from "@/pages/Questions";
 import AIGrading from "@/pages/AIGrading";
 import KnowledgeGraph from "@/pages/KnowledgeGraph";
 import Analytics from "@/pages/Analytics";
+import GenerateQuestions from "@/pages/GenerateQuestions";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -26,6 +27,7 @@ function Router() {
       <Route path={"/ai-grading"} component={AIGrading} />
       <Route path={"/knowledge-graph"} component={KnowledgeGraph} />
       <Route path={"/analytics"} component={Analytics} />
+      <Route path={"/generate-questions"} component={GenerateQuestions} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

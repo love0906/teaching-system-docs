@@ -16,7 +16,7 @@ export default function KnowledgeGraph() {
     description: "",
   });
 
-  const isTeacher = user?.role === "teacher" || user?.role === "admin";
+  const isTeacher = user || user;
 
   const handleCreate = () => {
     if (!formData.title) {

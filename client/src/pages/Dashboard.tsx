@@ -8,8 +8,8 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
 
-  const isTeacher = user?.role === "teacher" || user?.role === "admin";
-  const isStudent = user?.role === "student";
+  const isTeacher = user;
+  const isStudent = user?.role === "user";
 
   if (isTeacher) {
     return (

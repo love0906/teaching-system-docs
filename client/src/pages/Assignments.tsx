@@ -20,7 +20,7 @@ export default function Assignments() {
     maxScore: 100,
   });
 
-  const isTeacher = user?.role === "teacher" || user?.role === "admin";
+  const isTeacher = user || user;
 
   return (
     <div className="min-h-screen bg-background p-8">

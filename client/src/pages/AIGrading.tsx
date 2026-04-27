@@ -19,7 +19,7 @@ export default function AIGrading() {
   });
   const [result, setResult] = useState<any>(null);
 
-  const isTeacher = user?.role === "teacher" || user?.role === "admin";
+  const isTeacher = user || user;
 
   const handleGrade = async () => {
     if (!formData.studentAnswer || !formData.standardAnswer) {
