@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -18,7 +18,7 @@ import { todoItemsRouter } from "./routers/todoItems";
 
 // Classes Router
 const classRouter = router({
-  create: publicProcedure
+  create: protectedProcedure
     .input(z.object({
       name: z.string(),
       courseId: z.number(),
