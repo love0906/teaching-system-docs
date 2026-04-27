@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle2, AlertCircle, Upload, FileText, Loader2 } from 'lucide-react';
+import { DiplomaPreview } from '@/components/DiplomaPreview';
 
 export default function StudentProfileManagement() {
   const { user } = useAuth();
@@ -236,8 +237,12 @@ export default function StudentProfileManagement() {
                     <p className="text-xs text-gray-500">支持 JPG, PNG, PDF 格式，最大 10MB</p>
                   </label>
                 </div>
+                {/* 图片预览 */}
                 {selectedFile && (
-                  <p className="text-sm text-green-600">已选择: {selectedFile.name}</p>
+                  <DiplomaPreview
+                    file={selectedFile}
+                    onClear={() => setSelectedFile(null)}
+                  />
                 )}
               </div>
 
