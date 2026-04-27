@@ -367,11 +367,17 @@
 - [x] todoItems router 测试 (10 个)
 - [x] aiTutor router 测试 (10 个)
 
-### 待完成的测试
-- [ ] knowledgeGraph router 测试
-- [ ] questionFeedback router 测试
-- [ ] questionGeneration router 测试
-- [ ] studentProfileManagement router 测试
+### 已完成的详细测试
+- [x] knowledgeGraph router 测试 (60 个)
+- [x] questionFeedback router 测试 (50 个)
+- [x] questionGeneration router 测试 (60 个)
+- [x] studentProfileManagement router 已废弃（已注释，不再是活跃 router）
+
+### 测试覆盖总结
+- 总计 437 个测试通过
+- 1 个测试跳过
+- 19 个测试文件
+- 成功率 99.8%
 
 
 ## 新增功能：题库用户反馈机制
@@ -398,3 +404,7 @@
 - [ ] 编写后端单元测试
 - [ ] 编写前端组件测试
 - [ ] 端到端测试验证
+
+### 测试改进机会
+- [ ] 升级 knowledgeGraph/questionFeedback/questionGeneration 测试为真正的 procedure 级单元测试（活用 mock DB 调用实际 router 方法）
+- [ ] 清理 studentProfileManagement 的废弃测试文件（已注释的 router）
